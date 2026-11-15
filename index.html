@@ -49,7 +49,14 @@
   .hero-left .bar{width:80px;height:4px;background:var(--text);margin-bottom:32px}
   .hero h1{font-size:clamp(2.6rem,5.2vw,4.4rem);line-height:1.08;font-weight:700;position:relative;z-index:3}
   .hero h1 .role{display:block}
-  .typed{color:var(--accent2)}
+  .typed{color:var(--accent2);position:relative}
+  .typed .ghost{visibility:hidden}
+  .typed .type-out{position:absolute;inset:0}
+  .typed .type-out::after{content:"|";font-weight:400;color:var(--text);animation:blink 1s infinite}
+  .typed.done .type-out::after{animation:blink 1s 3, fadeCursor .4s 3s forwards}
+  @keyframes fadeCursor{to{opacity:0}}
+  .skill-line{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+  .skill-line.show{opacity:1;transform:none}
   .skill-line{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
   .skill-line span{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600;color:#dbe2ee;background:rgba(31,107,255,.1);border:1px solid rgba(77,139,255,.35);padding:7px 14px;border-radius:99px}
   .skill-line span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
@@ -232,7 +239,7 @@
   <div class="wrap hero-grid">
     <div class="hero-left reveal">
       <div class="bar"></div>
-      <h1>I'm Abdul, a <span class="role typed">Software Engineer</span></h1>
+      <h1 aria-label="I'm Abdul, a Software Engineer">I'm Abdul, a <span class="role typed" id="typed" aria-hidden="true"><span class="ghost">Software Engineer</span><span class="type-out"></span></span></h1>
       <div class="skill-line"><span>Cloud</span><span>AI</span><span>Machine Learning</span></div>
       <p>I build distributed data pipelines, reliable backend services, and production ML, from Spark on Databricks to agentic RAG apps.</p>
       <a href="#about" class="scroll-btn" aria-label="Scroll down">
@@ -653,6 +660,18 @@ document.querySelectorAll('.email-btn').forEach(a => a.addEventListener('click',
   const show=()=>{ t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); };
   try{ navigator.clipboard.writeText(addr).then(show,show); }catch(e){ show(); }
 }));
+/* Type the role once on page load */
+(function(){
+  const wrap=document.getElementById('typed'), out=wrap.querySelector('.type-out'),
+        text=wrap.querySelector('.ghost').textContent, skills=document.querySelector('.skill-line');
+  const finish=()=>{ out.textContent=text; wrap.classList.add('done'); skills.classList.add('show'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+  let i=0;
+  setTimeout(function tick(){
+    out.textContent=text.slice(0,++i);
+    if(i<text.length) setTimeout(tick, 75+Math.random()*45); else setTimeout(finish,250);
+  }, 700);
+})();
 document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 </body>
