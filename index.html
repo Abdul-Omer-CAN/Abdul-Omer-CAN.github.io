@@ -57,9 +57,20 @@
   @keyframes fadeCursor{to{opacity:0}}
   .skill-line{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
   .skill-line.show{opacity:1;transform:none}
-  .skill-line{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .skill-line span{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600;color:#dbe2ee;background:rgba(31,107,255,.1);border:1px solid rgba(77,139,255,.35);padding:7px 14px;border-radius:99px}
-  .skill-line span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+  .skill-line{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:5}
+  .sk-btn{display:inline-flex;align-items:center;gap:8px;font:600 .92rem Inter,sans-serif;color:#dbe2ee;background:rgba(31,107,255,.1);border:1px solid rgba(77,139,255,.35);padding:7px 14px;border-radius:99px;cursor:pointer;transition:.2s}
+  .sk-btn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+  .sk-btn::after{content:"+";font-weight:500;color:var(--muted);margin-left:2px;transition:.2s}
+  .sk:hover .sk-btn,.sk.open .sk-btn,.sk-btn:focus-visible{background:var(--accent);border-color:var(--accent);color:#fff;outline:none}
+  .sk:hover .sk-btn::after,.sk.open .sk-btn::after{content:"−";color:#fff}
+  .sk-tip{position:absolute;left:0;top:100%;padding-top:12px;width:min(360px,calc(100vw - 48px));opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+  .sk:hover .sk-tip,.sk.open .sk-tip,.sk-btn:focus-visible + .sk-tip{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .sk-card{background:rgba(28,35,48,.97);backdrop-filter:blur(10px);border:1px solid #34405a;border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  @media (max-width:600px){.skill-line{gap:7px}.sk-btn{font-size:.82rem;padding:6px 10px;gap:6px}}
+  .sk-card h6{font:700 .72rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:10px}
+  .sk-card ul{list-style:none;display:grid;gap:8px}
+  .sk-card li{font-size:.86rem;line-height:1.45;color:#cfd6e2;padding-left:16px;position:relative}
+  .sk-card li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent2)}
   @keyframes blink{50%{opacity:0}}
   .hero-left p{color:var(--muted);margin:20px 0 40px;max-width:420px}
   .scroll-btn{width:76px;height:76px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 10px 40px rgba(31,107,255,.45);transition:.3s}
@@ -240,7 +251,29 @@
     <div class="hero-left reveal">
       <div class="bar"></div>
       <h1 aria-label="I'm Abdul, a Software Engineer">I'm Abdul, a <span class="role typed" id="typed" aria-hidden="true"><span class="ghost">Software Engineer</span><span class="type-out"></span></span></h1>
-      <div class="skill-line"><span>Cloud</span><span>AI</span><span>Machine Learning</span></div>
+      <div class="skill-line">
+        <div class="sk"><button class="sk-btn" type="button" aria-expanded="false">Cloud</button>
+          <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>Cloud</h6><ul>
+            <li>AWS Certified Solutions Architect</li>
+            <li>AWS: Bedrock, Textract, Lambda, Step Functions, S3, DynamoDB</li>
+            <li>Azure and Kubernetes (AKS) in production</li>
+            <li>Infrastructure as code with AWS CDK, CI/CD with GitHub Actions and Jenkins</li>
+          </ul></div></div></div>
+        <div class="sk"><button class="sk-btn" type="button" aria-expanded="false">AI</button>
+          <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>AI</h6><ul>
+            <li>Agentic AI and LLM agents with LangGraph and Strands</li>
+            <li>RAG with vector search (FAISS) for grounded answers</li>
+            <li>LLM document extraction with Claude on Amazon Bedrock</li>
+            <li>Evaluation harnesses and LLM-as-judge scoring</li>
+          </ul></div></div></div>
+        <div class="sk"><button class="sk-btn" type="button" aria-expanded="false">Machine Learning</button>
+          <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>Machine Learning</h6><ul>
+            <li>Taking ML models from prototype to production services</li>
+            <li>Large-scale data pipelines with PySpark, Databricks and Delta Lake</li>
+            <li>Benchmarking models on accuracy, cost and latency</li>
+            <li>IBM Machine Learning Specialization</li>
+          </ul></div></div></div>
+      </div>
       <p>I build distributed data pipelines, reliable backend services, and production ML, from Spark on Databricks to agentic RAG apps.</p>
       <a href="#about" class="scroll-btn" aria-label="Scroll down">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -660,6 +693,18 @@ document.querySelectorAll('.email-btn').forEach(a => a.addEventListener('click',
   const show=()=>{ t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); };
   try{ navigator.clipboard.writeText(addr).then(show,show); }catch(e){ show(); }
 }));
+/* Skill chips: hover on desktop, tap on touch screens */
+document.querySelectorAll('.sk').forEach(sk => {
+  const btn = sk.querySelector('.sk-btn');
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !sk.classList.contains('open');
+    document.querySelectorAll('.sk.open').forEach(o => { o.classList.remove('open'); o.querySelector('.sk-btn').setAttribute('aria-expanded','false'); });
+    if (open) { sk.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+  });
+});
+document.addEventListener('click', () => document.querySelectorAll('.sk.open').forEach(o => { o.classList.remove('open'); o.querySelector('.sk-btn').setAttribute('aria-expanded','false'); }));
+
 /* Type the role once on page load */
 (function(){
   const wrap=document.getElementById('typed'), out=wrap.querySelector('.type-out'),
