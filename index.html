@@ -50,7 +50,9 @@
   .hero h1{font-size:clamp(2.6rem,5.2vw,4.4rem);line-height:1.08;font-weight:700;position:relative;z-index:3}
   .hero h1 .role{display:block}
   .typed{color:var(--accent2)}
-  .typed::after{content:"|";animation:blink 1s infinite;color:var(--text)}
+  .skill-line{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .skill-line span{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600;color:#dbe2ee;background:rgba(31,107,255,.1);border:1px solid rgba(77,139,255,.35);padding:7px 14px;border-radius:99px}
+  .skill-line span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
   @keyframes blink{50%{opacity:0}}
   .hero-left p{color:var(--muted);margin:20px 0 40px;max-width:420px}
   .scroll-btn{width:76px;height:76px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 10px 40px rgba(31,107,255,.45);transition:.3s}
@@ -230,7 +232,8 @@
   <div class="wrap hero-grid">
     <div class="hero-left reveal">
       <div class="bar"></div>
-      <h1>I'm Abdul, a <span class="role typed" id="typed">Software Engineer</span></h1>
+      <h1>I'm Abdul, a <span class="role typed">Software Engineer</span></h1>
+      <div class="skill-line"><span>Cloud</span><span>AI</span><span>Machine Learning</span></div>
       <p>I build distributed data pipelines, reliable backend services, and production ML, from Spark on Databricks to agentic RAG apps.</p>
       <a href="#about" class="scroll-btn" aria-label="Scroll down">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -625,17 +628,6 @@ document.getElementById('filters').addEventListener('click', e => {
   render(e.target.dataset.f);
 });
 
-/* Typing effect: edit the roles */
-const roles = ["Software Engineer","AI / ML Engineer","Data Engineer","Backend Developer"];
-let ri=0, ci=roles[0].length, del=true;
-const typedEl = document.getElementById('typed');
-setTimeout(function tick(){
-  const w = roles[ri];
-  typedEl.textContent = w.slice(0, ci);
-  if(del){ ci--; if(ci<0){ del=false; ri=(ri+1)%roles.length; ci=0; } }
-  else { ci++; if(ci>roles[ri].length){ del=true; setTimeout(tick,1800); return; } }
-  setTimeout(tick, del?45:90);
-}, 2200);
 
 /* Nav */
 const nav = document.getElementById('nav');
