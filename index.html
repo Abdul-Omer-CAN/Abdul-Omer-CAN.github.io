@@ -256,8 +256,8 @@
           <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>Cloud</h6><ul>
             <li>AWS Certified Solutions Architect</li>
             <li>AWS: Bedrock, Textract, Lambda, Step Functions, S3, DynamoDB</li>
-            <li>Azure and Kubernetes (AKS) in production</li>
-            <li>Infrastructure as code with AWS CDK, CI/CD with GitHub Actions and Jenkins</li>
+            <li>EC2, EKS, VPC and IAM, built to the AWS Well-Architected Framework</li>
+            <li>Infrastructure as code with Terraform and AWS CDK, CI/CD with GitHub Actions and CodePipeline</li>
           </ul></div></div></div>
         <div class="sk"><button class="sk-btn" type="button" aria-expanded="false">AI</button>
           <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>AI</h6><ul>
@@ -268,13 +268,13 @@
           </ul></div></div></div>
         <div class="sk"><button class="sk-btn" type="button" aria-expanded="false">Machine Learning</button>
           <div class="sk-tip" role="tooltip"><div class="sk-card"><h6>Machine Learning</h6><ul>
-            <li>Taking ML models from prototype to production services</li>
-            <li>Large-scale data pipelines with PySpark, Databricks and Delta Lake</li>
+            <li>Model training, deployment and drift monitoring on SageMaker</li>
+            <li>ML data pipelines with AWS Glue, Athena and Step Functions</li>
             <li>Benchmarking models on accuracy, cost and latency</li>
             <li>IBM Machine Learning Specialization</li>
           </ul></div></div></div>
       </div>
-      <p>I build distributed data pipelines, reliable backend services, and production ML, from Spark on Databricks to agentic RAG apps.</p>
+      <p>I build cloud-native infrastructure on AWS, reliable backend services, and production ML, from SageMaker pipelines to agentic RAG apps.</p>
       <a href="#about" class="scroll-btn" aria-label="Scroll down">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
       </a>
@@ -283,7 +283,7 @@
     <div class="hero-right reveal">
       <div class="blk">
         <h4>About me</h4>
-        <p>3+ years shipping backend systems and data pipelines at Rogers and Bizperiscope. CS grad from Memorial University.</p>
+        <p>3+ years shipping backend and cloud systems at Rogers, Prime Communications and Biz Periscope. CS grad from Memorial University.</p>
         <a href="#about" class="link-u">Learn more →</a>
       </div>
       <div class="blk">
@@ -309,7 +309,7 @@
     <div class="reveal">
       <div class="eyebrow">About me</div>
       <h2 class="sec-title">I've been building production software since 2022</h2>
-      <p>I'm a Software Engineer (AI/ML) at Bizperiscope, where I build and operate distributed data pipelines on Databricks, Delta Lake and Spark, and the Python services that take ML models from prototype to production on Azure and Kubernetes. Before that I spent two years at Rogers Communications, growing from L1 to L2 and owning high-volume backend systems in Django and FastAPI end to end.</p>
+      <p>I'm an AI/Cloud Infrastructure Engineer at Biz Periscope, a startup where I architect and run cloud-native infrastructure and ML workloads on AWS (EC2, EKS, Lambda, S3 and SageMaker), defined as code in Terraform and CloudFormation/CDK. Before that I was an Enterprise Identity &amp; Cloud Architect at Prime Communications, and spent over two years at Rogers Communications owning backend systems in Python, Django and FastAPI end to end.</p>
       <a href="resume.pdf" download="Abdulrehman_Omer_Resume.pdf" class="link-u">Download résumé →</a>
     </div>
     <div class="reveal">
@@ -317,7 +317,7 @@
         <div class="stat"><b data-count="3" data-suffix="+">0</b><span>Years of<br>experience</span></div>
         <div class="stat"><b data-count="7">0</b><span>Industry<br>certifications</span></div>
       </div>
-      <p>Currently open to <strong style="color:var(--text)">Software Development Engineer</strong> and <strong style="color:var(--text)">AI / ML Engineer</strong> roles. Based in Toronto, ON. AWS Certified Solutions Architect.</p>
+      <p>Currently open to <strong style="color:var(--text)">Software Development Engineer</strong>, <strong style="color:var(--text)">Cloud Engineer</strong> and <strong style="color:var(--text)">AI / ML Engineer</strong> roles. Based in Toronto, ON. AWS Certified Solutions Architect.</p>
     </div>
   </div>
 </section>
@@ -350,12 +350,12 @@
       </div>
       <div class="skill-card reveal">
         <div class="ico">☁</div>
-        <h3>Data, Cloud &amp; DevOps</h3>
+        <h3>Cloud, Data &amp; DevOps</h3>
         <div class="tags">
-          <span class="tag">Apache Spark (PySpark)</span><span class="tag">Databricks</span><span class="tag">Delta Lake</span>
-          <span class="tag">AWS (Lambda, Step Functions, DynamoDB, SQS)</span><span class="tag">AWS CDK</span><span class="tag">Azure</span><span class="tag">Kubernetes (AKS)</span><span class="tag">Docker</span>
-          <span class="tag">GitHub Actions</span><span class="tag">Jenkins</span><span class="tag">Azure DevOps</span><span class="tag">PostgreSQL</span><span class="tag">Oracle</span><span class="tag">MongoDB</span>
-          <span class="tag">Observability</span><span class="tag">On-call</span>
+          <span class="tag">AWS (EC2, EKS, Lambda, S3, VPC, IAM)</span><span class="tag">SageMaker</span><span class="tag">AWS Glue</span><span class="tag">Athena</span><span class="tag">Step Functions</span>
+          <span class="tag">Terraform</span><span class="tag">AWS CDK / CloudFormation</span><span class="tag">Docker</span><span class="tag">ECR</span><span class="tag">Kubernetes (EKS)</span>
+          <span class="tag">GitHub Actions</span><span class="tag">CodePipeline / CodeBuild</span><span class="tag">Jenkins</span><span class="tag">CloudWatch</span><span class="tag">X-Ray</span>
+          <span class="tag">Azure</span><span class="tag">Microsoft Entra ID</span><span class="tag">Active Directory</span><span class="tag">PostgreSQL</span><span class="tag">Oracle</span><span class="tag">MongoDB</span><span class="tag">On-call</span>
         </div>
       </div>
     </div>
@@ -389,32 +389,49 @@
     </div>
     <div class="timeline">
       <div class="job reveal">
-        <div class="when">MAR 2026 to PRESENT</div>
-        <h3>Software Engineer, AI/ML</h3>
-        <div class="org">Bizperiscope Inc. · London, ON</div>
+        <div class="when">JUN 2026 to PRESENT</div>
+        <h3>AI/Cloud Infrastructure Engineer</h3>
+        <div class="org">Biz Periscope · London, ON (Remote)</div>
         <ul>
-          <li>Design, build and operate distributed data pipelines over large-scale event and panel data on Databricks, Delta Lake and Apache Spark (PySpark), deployed on Azure and AKS.</li>
-          <li>Build the Python backend services and data contracts that take ML models from prototype to production systems serving live decisions.</li>
-          <li>Own production metrics for availability, reliability and performance, improve observability to catch silent failures, and carry on-call for live services.</li>
+          <li>Architect, build and maintain cloud-native infrastructure and ML workloads for a startup on AWS, from prototype through production, using EC2, EKS, Lambda, S3 and SageMaker.</li>
+          <li>Design scalable, secure, cost-optimized environments following the AWS Well-Architected Framework, including VPC networking, IAM least-privilege policies and multi-AZ high availability.</li>
+          <li>Provision and manage infrastructure as code with Terraform and AWS CloudFormation/CDK for repeatable, version-controlled deployments.</li>
+          <li>Build CI/CD pipelines (GitHub Actions, AWS CodePipeline, CodeBuild) that automate testing, containerized deployments (Docker, ECR) and environment promotion.</li>
+          <li>Develop data and ML pipelines using AWS Glue, Athena, Step Functions and SageMaker, covering model training, deployment and drift monitoring.</li>
+          <li>Run observability and incident response with CloudWatch, X-Ray and SNS alerting, including on-call for production systems, and translate architecture decisions into cost, reliability and delivery outcomes for executive stakeholders.</li>
         </ul>
       </div>
       <div class="job reveal">
-        <div class="when">JUN 2025 to FEB 2026</div>
-        <h3>Senior Technical Lead</h3>
-        <div class="org">Prime Communications Canada · London, ON</div>
+        <div class="when">DEC 2025 to JUL 2026</div>
+        <h3>Enterprise Identity &amp; Cloud Architect</h3>
+        <div class="org">Prime Communications Canada · Ontario (On-site)</div>
         <ul>
-          <li>Designed customized technical solutions with account executives and engineering teams, running presentations and proof-of-concepts that turned ambiguous business needs into scalable, cost-effective systems.</li>
+          <li>Administered and maintained Windows Server environments with Server Manager, Active Directory, DNS and DHCP for reliable daily operations.</li>
+          <li>Designed, deployed and troubleshot Group Policy Objects (GPOs) to enforce security baselines and standardize workstation configurations across the domain.</li>
+          <li>Managed hybrid identity and access by integrating on-premises Active Directory with Microsoft Entra ID, supporting Single Sign-On (SSO) and conditional access policies.</li>
+          <li>Worked with technical and support teams to diagnose infrastructure bottlenecks, test system integrations and deliver scalable infrastructure upgrades.</li>
         </ul>
       </div>
       <div class="job reveal">
-        <div class="when">APR 2023 to MAY 2025</div>
-        <h3>Software Engineer (L1 → L2)</h3>
-        <div class="org">Rogers Communications · Toronto, ON</div>
+        <div class="when">DEC 2022 to JAN 2025</div>
+        <h3>Software Engineer</h3>
+        <div class="org">Rogers Communications · Ontario (Hybrid)</div>
         <ul>
-          <li>Owned end-to-end design, development and launch of backend systems and data pipelines handling high transaction volumes in Python (Django / FastAPI), promoted from contributor to feature owner.</li>
-          <li>Led technical design reviews and mentored junior engineers through code reviews.</li>
-          <li>Owned system integration testing in a large shared codebase, cutting post-QA escalations and repeat incidents.</li>
-          <li>Worked across Oracle, PostgreSQL and MongoDB; strengthened CI/CD with Git, Jenkins and Docker.</li>
+          <li>Led design and development of server-side components, APIs and system interfaces for next-generation products, taking primary ownership of feature architecture in Python, Django/FastAPI and REST/SOAP web services.</li>
+          <li>Partnered with BSAs, product owners and cross-functional teams to shape technical requirements and architecture decisions, translating business needs into scalable system designs.</li>
+          <li>Drove system integration testing strategy and led defect resolution across multiple features, improving release quality and reducing post-QA escalations.</li>
+          <li>Worked across Oracle, PostgreSQL and MongoDB, and strengthened CI/CD pipelines with Git, Jenkins and Docker to improve deployment reliability.</li>
+          <li>Mentored junior and incoming developers, led code reviews, and served as technical lead for assigned features in Agile sprint planning and story breakdowns.</li>
+        </ul>
+      </div>
+      <div class="job reveal">
+        <div class="when">SEP 2022 to DEC 2022</div>
+        <h3>Associate Software Engineer, Mentorship / MyPath</h3>
+        <div class="org">Rogers Communications · Ontario (On-site, Internship)</div>
+        <ul>
+          <li>Built and tested API services in Python, Django/FastAPI and REST/SOAP alongside front-end and back-end developers, contributing to system integration testing before QA handoff.</li>
+          <li>Wrote low-to-moderate complexity features following established design patterns and coding standards, and applied code review feedback to improve quality.</li>
+          <li>Worked with Oracle, PostgreSQL and MongoDB, used Git, pip/Poetry and Bitbucket, and supported existing systems by investigating and resolving defects.</li>
         </ul>
       </div>
       <div class="job reveal">
@@ -422,7 +439,9 @@
         <h3>Software Engineer Intern</h3>
         <div class="org">Canadian Tire Corporation · Toronto, ON (Hybrid)</div>
         <ul>
-          <li>Designed and maintained ETL pipelines on Azure processing large-scale datasets, working with analysts to keep data available and accurate.</li>
+          <li>Designed, developed and maintained ETL pipelines to extract, transform and load large-scale datasets, using cloud platforms including Azure for data storage and processing.</li>
+          <li>Worked with data scientists and analysts to keep data available, accurate and consistent, and built data validation and monitoring tools.</li>
+          <li>Documented data workflows and contributed to best practices across the data engineering team.</li>
         </ul>
       </div>
       <div class="job reveal">
