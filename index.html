@@ -159,6 +159,29 @@
   .status-line{font-size:.88rem;color:#cfd6e2;background:rgba(52,210,123,.07);border:1px solid rgba(52,210,123,.3);border-radius:10px;padding:10px 14px;margin:0 0 16px}
   .status-line b{color:#5ee28f}
   .proj .status-line{font-size:.8rem;padding:8px 12px;margin:-2px 0 14px}
+  .modal .desc code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#e6ebf3}
+  .arch{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:20px 18px;margin:6px 0 18px}
+  .arch-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .arch-n{background:var(--card);border:1px solid #34405a;border-radius:10px;padding:10px 14px;font-size:.88rem;font-weight:600;color:#e6ebf3;text-align:center;line-height:1.3}
+  .arch-n small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;margin-top:2px}
+  .arch-n.lam{border-color:rgba(107,155,255,.6);box-shadow:0 0 0 3px rgba(61,123,255,.1)}
+  .arch-a{color:var(--accent2);font-weight:700}
+  .arch-steps{margin:14px 0 0;padding:14px 16px;border:1px dashed rgba(107,155,255,.4);border-radius:12px;display:grid;gap:8px}
+  .arch-steps .lbl{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+  .arch-steps div{font-size:.86rem;color:#cfd6e2;display:flex;gap:10px;align-items:baseline}
+  .arch-steps b{color:var(--accent2);font-variant-numeric:tabular-nums}
+  .arch-steps code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#e6ebf3}
+  @media (max-width:600px){.arch-row{flex-direction:column;align-items:stretch;gap:6px}.arch-a{transform:rotate(90deg);text-align:center;align-self:center}.roadmap li{flex-wrap:wrap}.rm-tag{margin-left:34px}}
+  .roadmap{list-style:none;display:grid;gap:10px}
+  .roadmap li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.92rem;line-height:1.5;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .roadmap li b{color:#dbe2ee;font-weight:600}
+  .roadmap .rm{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;margin-top:1px}
+  .roadmap .done{border-color:rgba(52,210,123,.35)}
+  .roadmap .done .rm{background:rgba(52,210,123,.15);color:#5ee28f;border:1px solid rgba(52,210,123,.5)}
+  .roadmap .todo .rm{border:1.5px dashed #4a5670}
+  .rm-tag{margin-left:auto;flex-shrink:0;font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;align-self:center}
+  .done .rm-tag{color:#5ee28f;background:rgba(52,210,123,.1)}
+  .todo .rm-tag{color:#9aa7bd;background:rgba(120,135,160,.12)}
   .note{font-size:.84rem;color:var(--muted);border-left:2px solid #ffb84d;padding:8px 12px;background:rgba(255,184,77,.06);border-radius:0 8px 8px 0;margin-top:10px}
   .proj{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:.3s}
   .proj:hover{transform:translateY(-6px);border-color:#3a4558;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -511,10 +534,10 @@ const projects = [
   },
   {
     num:"02", cats:["sde","ml"], title:"Intelligent Invoice Processing Pipeline",
-    badge:"Milestone 1 complete",
-    statusLine:"<b>Status:</b> Milestone 1 (local pipeline and engine benchmark) complete. Next: deploying the pipeline on AWS (S3, Lambda, Step Functions, DynamoDB, defined with AWS CDK).",
+    badge:"Live on AWS",
+    statusLine:"<b>Status:</b> Milestones 1 and 2 complete. The pipeline is deployed on AWS: uploading an invoice to S3 automatically triggers extraction, validation and storage. Next: Step Functions orchestration with retries, a dead-letter queue and email alerts for flagged invoices.",
     tagline:"An AI pipeline that turns invoice PDFs and scans into validated, structured data, with a head-to-head benchmark of Claude on Amazon Bedrock and Amazon Textract across 60 clean and scanned documents.",
-    flow:["Invoice PDF / scan","Claude (Bedrock) vs Textract","Pydantic + business rules","Saved or human review"],
+    flow:["Invoice PDF","S3 inbox","Lambda","Claude on Bedrock","Validation","DynamoDB"],
     highlight:"Claude: <b>100%</b> field accuracy on clean invoices and <b>98.8%</b> vs Textract v2’s <b>95.2%</b> on scans, at <b>less than half the cost</b>. Selected as the production engine.",
     results:[
       {label:"Claude field accuracy, clean invoices", value:"100%"},
@@ -580,10 +603,42 @@ const projects = [
         <li><b>Raw API responses are saved,</b> so integration changes can be re-scored with no new API calls, at zero cost. This caught a real bug: the first version of the due-date rule matched “Balance Due” (it contains the word “due”) and turned invoice totals into due dates, causing 11 false alarms. The harness flagged it immediately, the saved raw responses showed exactly why, and re-scoring the fix cost nothing.</li>
         <li><b>Cost controls:</b> extraction skips documents already processed, so re-runs never pay twice, and an AWS Budgets action automatically blocks the AI services if monthly spend passes $1. Total AI spend for the whole benchmark was about $1.50.</li>
         <li><b>Testing:</b> 36 automated tests (pytest), including tests that plant specific errors and confirm the validator and the evaluation harness catch them.</li>
+      </ul>`},
+      {h:"Running on AWS", html:`<p>The pipeline runs serverlessly on AWS and is defined entirely as infrastructure as code with the AWS CDK (Python). One <code>cdk deploy</code> creates the whole stack, and <code>cdk destroy</code> removes it.</p>
+        <div class="arch">
+          <div class="arch-row">
+            <div class="arch-n">Invoice PDF</div><span class="arch-a">→</span>
+            <div class="arch-n">S3 inbox<small>upload triggers</small></div><span class="arch-a">→</span>
+            <div class="arch-n lam">Lambda<small>process invoice</small></div><span class="arch-a">→</span>
+            <div class="arch-n">DynamoDB<small>stored result</small></div>
+          </div>
+          <div class="arch-steps">
+            <span class="lbl">Inside the Lambda</span>
+            <div><b>1</b><span>Claude on Amazon Bedrock extracts the fields</span></div>
+            <div><b>2</b><span>Validation rules check the math and dates</span></div>
+            <div><b>3</b><span>Saved as <code>valid</code> or <code>needs_review</code> with its issues</span></div>
+          </div>
+        </div>
+        <ul class="pts">
+        <li><b>Event-driven:</b> every PDF uploaded to the S3 inbox triggers the Lambda automatically, and nothing runs while idle.</li>
+        <li><b>Idempotent processing:</b> each invoice’s ID is the SHA-256 hash of the file. The Lambda checks for that ID before calling the AI model, so duplicate uploads (even under a different filename) are skipped without a second model charge, and a conditional DynamoDB write prevents duplicates even if two copies run at the same moment. Verified on AWS by re-uploading a processed invoice.</li>
+        <li><b>Least-privilege security:</b> the Lambda’s role can only read the inbox bucket, call one specific Claude model, and read/write single items in one table. The S3 → Lambda trigger is scoped to that one bucket and account. The bucket blocks public access, enforces HTTPS and is encrypted at rest.</li>
+        <li><b>Reuse of tested code:</b> the Lambda runs the same extraction, normalization and validation modules benchmarked in milestone 1, with 40 automated tests (including handler tests using in-memory fakes of S3, DynamoDB and the AI model).</li>
+        <li><b>Packaging without Docker:</b> a build script fetches Linux builds of the compiled dependencies so the Lambda can be packaged from a Windows machine. A pinned PDF library version kept the package at 67 MB instead of pulling in 100+ MB of unneeded dependencies.</li>
+        <li><b>Cost controls:</b> pay-per-request DynamoDB and Lambda cost $0 while idle. Logs are kept for two weeks. An AWS Budgets action automatically blocks the AI services for both the developer account and the Lambda’s role if monthly spend passes $1. Processing costs about half a cent per invoice.</li>
+        <li><b>Verified end to end on AWS:</b> a clean invoice was stored as valid, an invoice with a planted billing error was stored as needs_review with the exact issue, and a duplicate upload was skipped.</li>
+      </ul>`},
+      {h:"Roadmap", html:`<ul class="roadmap">
+        <li class="done"><span class="rm">✓</span><span><b>Local pipeline and benchmark:</b> extraction, validation, synthetic data, scan simulator, evaluation harness (Claude 98.8% vs Textract 95.2% on degraded scans)</span><span class="rm-tag">Done</span></li>
+        <li class="done"><span class="rm">✓</span><span><b>Core AWS pipeline:</b> S3 → Lambda → DynamoDB with CDK, idempotent, least-privilege</span><span class="rm-tag">Done</span></li>
+        <li class="todo"><span class="rm"></span><span><b>Orchestration:</b> Step Functions, retries, SQS dead-letter queue, SNS alerts for flagged invoices</span><span class="rm-tag">Planned</span></li>
+        <li class="todo"><span class="rm"></span><span><b>Data lake:</b> S3 (Parquet) → Glue → Athena SQL analytics</span><span class="rm-tag">Planned</span></li>
+        <li class="todo"><span class="rm"></span><span><b>Production polish:</b> CloudWatch dashboard and alarms, load test, GitHub Actions CI/CD</span><span class="rm-tag">Planned</span></li>
+        <li class="todo"><span class="rm"></span><span><b>Design doc</b> with architecture diagram and trade-offs</span><span class="rm-tag">Planned</span></li>
       </ul>`}
     ],
     desc:[],
-    tags:["Python","Amazon Bedrock (Claude Haiku)","Amazon Textract","Pydantic","pytest","PyMuPDF","Pillow","NumPy","AWS Budgets / IAM"],
+    tags:["Python","AWS CDK","AWS Lambda","Amazon S3","Amazon DynamoDB","Amazon Bedrock (Claude Haiku)","Amazon Textract","IAM","AWS Budgets","Pydantic","pytest","PyMuPDF"],
     github:"https://github.com/Abdul-Omer-CAN", demo:""
   },
   {
