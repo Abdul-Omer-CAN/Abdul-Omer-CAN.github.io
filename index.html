@@ -172,6 +172,19 @@
   .arch-steps b{color:var(--accent2);font-variant-numeric:tabular-nums}
   .arch-steps code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#e6ebf3}
   @media (max-width:600px){.arch-row{flex-direction:column;align-items:stretch;gap:6px}.arch-a{transform:rotate(90deg);text-align:center;align-self:center}.roadmap li{flex-wrap:wrap}.rm-tag{margin-left:34px}}
+  .wf{margin-top:14px;padding:16px 14px 14px;border:1px dashed rgba(107,155,255,.45);border-radius:12px}
+  .wf .lbl{display:block;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:12px}
+  .wf-steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:start;gap:8px}
+  .wf-col{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .wf-col .arch-n{padding:10px 8px}
+  .wf-arrow{color:var(--accent2);font-weight:700;padding-top:14px}
+  .wf-out{font-size:.72rem;line-height:1.35;text-align:center;border-radius:8px;padding:6px 6px}
+  .wf-out.stop{color:#cfd6e2;background:rgba(120,135,160,.12);border:1px solid #3a4558}
+  .wf-out.err{color:#ffc94d;background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.35)}
+  .wf-out.rev{color:#5ee28f;background:rgba(52,210,123,.08);border:1px solid rgba(52,210,123,.35)}
+  .wf-out.none{visibility:hidden}
+  .modal ul.pts ul.paths li{list-style:none;margin-left:-18px}
+  @media (max-width:600px){.wf-steps{grid-template-columns:1fr}.wf-arrow{transform:rotate(90deg);justify-self:center;padding-top:0}.wf-col{flex-direction:row;align-items:center}.wf-col .arch-n{flex:1}.wf-out{flex:1}.wf-out.none{display:none}}
   .roadmap{list-style:none;display:grid;gap:10px}
   .roadmap li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.92rem;line-height:1.5;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .roadmap li b{color:#dbe2ee;font-weight:600}
@@ -535,9 +548,9 @@ const projects = [
   {
     num:"02", cats:["sde","ml"], title:"Intelligent Invoice Processing Pipeline",
     badge:"Live on AWS",
-    statusLine:"<b>Status:</b> Milestones 1 and 2 complete. The pipeline is deployed on AWS: uploading an invoice to S3 automatically triggers extraction, validation and storage. Next: Step Functions orchestration with retries, a dead-letter queue and email alerts for flagged invoices.",
+    statusLine:"<b>Status:</b> Milestones 1 to 3 complete. The pipeline is live on AWS: uploading an invoice to S3 starts a Step Functions workflow that checks for duplicates, extracts with Claude on Bedrock, validates, stores the result, and emails a reviewer when something is wrong. Next: the data lake and SQL analytics.",
     tagline:"An AI pipeline that turns invoice PDFs and scans into validated, structured data, with a head-to-head benchmark of Claude on Amazon Bedrock and Amazon Textract across 60 clean and scanned documents.",
-    flow:["Invoice PDF","S3 inbox","Lambda","Claude on Bedrock","Validation","DynamoDB"],
+    flow:["S3 upload","EventBridge","Step Functions","Claude on Bedrock","Validate","DynamoDB"],
     highlight:"Claude: <b>100%</b> field accuracy on clean invoices and <b>98.8%</b> vs Textract v2’s <b>95.2%</b> on scans, at <b>less than half the cost</b>. Selected as the production engine.",
     results:[
       {label:"Claude field accuracy, clean invoices", value:"100%"},
@@ -604,41 +617,53 @@ const projects = [
         <li><b>Cost controls:</b> extraction skips documents already processed, so re-runs never pay twice, and an AWS Budgets action automatically blocks the AI services if monthly spend passes $1. Total AI spend for the whole benchmark was about $1.50.</li>
         <li><b>Testing:</b> 36 automated tests (pytest), including tests that plant specific errors and confirm the validator and the evaluation harness catch them.</li>
       </ul>`},
-      {h:"Running on AWS", html:`<p>The pipeline runs serverlessly on AWS and is defined entirely as infrastructure as code with the AWS CDK (Python). One <code>cdk deploy</code> creates the whole stack, and <code>cdk destroy</code> removes it.</p>
+      {h:"Running on AWS", html:`<p>The whole system is infrastructure as code with the AWS CDK (Python): one <code>cdk deploy</code> creates all 37 resources, and <code>cdk destroy</code> removes them.</p>
         <div class="arch">
           <div class="arch-row">
-            <div class="arch-n">Invoice PDF</div><span class="arch-a">→</span>
-            <div class="arch-n">S3 inbox<small>upload triggers</small></div><span class="arch-a">→</span>
-            <div class="arch-n lam">Lambda<small>process invoice</small></div><span class="arch-a">→</span>
-            <div class="arch-n">DynamoDB<small>stored result</small></div>
+            <div class="arch-n">S3 upload<small>invoice PDF</small></div><span class="arch-a">→</span>
+            <div class="arch-n">EventBridge<small>routes the event</small></div><span class="arch-a">→</span>
+            <div class="arch-n lam">Step Functions<small>runs the workflow</small></div>
           </div>
-          <div class="arch-steps">
-            <span class="lbl">Inside the Lambda</span>
-            <div><b>1</b><span>Claude on Amazon Bedrock extracts the fields</span></div>
-            <div><b>2</b><span>Validation rules check the math and dates</span></div>
-            <div><b>3</b><span>Saved as <code>valid</code> or <code>needs_review</code> with its issues</span></div>
+          <div class="wf">
+            <span class="lbl">Step Functions workflow · one Lambda per step</span>
+            <div class="wf-steps">
+              <div class="wf-col"><div class="arch-n">Check duplicate</div><div class="wf-out stop">duplicate → stop</div></div>
+              <span class="wf-arrow">→</span>
+              <div class="wf-col"><div class="arch-n lam">Extract<small>Claude on Bedrock</small></div><div class="wf-out err">errors → retry or dead-letter queue</div></div>
+              <span class="wf-arrow">→</span>
+              <div class="wf-col"><div class="arch-n">Validate</div><div class="wf-out none">.</div></div>
+              <span class="wf-arrow">→</span>
+              <div class="wf-col"><div class="arch-n">Store<small>DynamoDB</small></div><div class="wf-out rev">needs review → SNS email</div></div>
+            </div>
           </div>
         </div>
         <ul class="pts">
-        <li><b>Event-driven:</b> every PDF uploaded to the S3 inbox triggers the Lambda automatically, and nothing runs while idle.</li>
-        <li><b>Idempotent processing:</b> each invoice’s ID is the SHA-256 hash of the file. The Lambda checks for that ID before calling the AI model, so duplicate uploads (even under a different filename) are skipped without a second model charge, and a conditional DynamoDB write prevents duplicates even if two copies run at the same moment. Verified on AWS by re-uploading a processed invoice.</li>
-        <li><b>Least-privilege security:</b> the Lambda’s role can only read the inbox bucket, call one specific Claude model, and read/write single items in one table. The S3 → Lambda trigger is scoped to that one bucket and account. The bucket blocks public access, enforces HTTPS and is encrypted at rest.</li>
-        <li><b>Reuse of tested code:</b> the Lambda runs the same extraction, normalization and validation modules benchmarked in milestone 1, with 40 automated tests (including handler tests using in-memory fakes of S3, DynamoDB and the AI model).</li>
-        <li><b>Packaging without Docker:</b> a build script fetches Linux builds of the compiled dependencies so the Lambda can be packaged from a Windows machine. A pinned PDF library version kept the package at 67 MB instead of pulling in 100+ MB of unneeded dependencies.</li>
-        <li><b>Cost controls:</b> pay-per-request DynamoDB and Lambda cost $0 while idle. Logs are kept for two weeks. An AWS Budgets action automatically blocks the AI services for both the developer account and the Lambda’s role if monthly spend passes $1. Processing costs about half a cent per invoice.</li>
-        <li><b>Verified end to end on AWS:</b> a clean invoice was stored as valid, an invoice with a planted billing error was stored as needs_review with the exact issue, and a duplicate upload was skipped.</li>
+        <li><b>One Lambda per step, for failure isolation.</b> A Bedrock timeout retries only the Extract step. Each step has its own IAM role: only Extract can call Bedrock, only Store can write to DynamoDB, and Validate has no AWS permissions at all.</li>
+        <li><b>Idempotency in two layers.</b> The invoice ID is a SHA-256 hash of the file’s contents. A duplicate-check step stops re-uploads (even under a new filename) before the paid AI call, and an atomic conditional write guarantees a single record even if two copies run at once.</li>
+        <li><b>Three failure types, three paths:</b>
+          <ul>
+            <li><b>Business problems</b> (totals don’t add up) → stored as <code>needs_review</code>, with an SNS email listing the exact issue</li>
+            <li><b>Temporary technical errors</b> (Bedrock throttling or timeouts) → retried with exponential backoff (5s, 10s, 20s)</li>
+            <li><b>Permanent technical errors</b> (access denied, corrupted file) → straight to an SQS dead-letter queue, no wasted retries</li>
+          </ul>
+        </li>
+        <li><b>Retries by error name.</b> Every Bedrock error arrives as a generic <code>ClientError</code>, so the Extract step reads the real error code and re-raises temporary ones as <code>TransientAIError</code>, the only error name on the workflow’s retry list.</li>
+        <li><b>Failures stay visible.</b> The dead-letter queue keeps failed invoices for 14 days with their error, ready to inspect and replay. A CloudWatch alarm fires once when it goes from empty to non-empty and emails the on-call engineer.</li>
+        <li><b>Verified on AWS:</b> a valid invoice stored, a total-mismatch invoice flagged with a review email, a duplicate stopped at the first step, and a corrupted PDF routed to the dead-letter queue, triggering the alarm email.</li>
+        <li><b>Tested:</b> 54 automated tests, including CDK infrastructure tests that assert the retry rules, per-step permissions and event routing. One of them caught a resource-naming conflict before deploy.</li>
+        <li><b>Cost:</b> about half a cent per invoice, $0 while idle, and an AWS Budgets action that automatically blocks the AI service, for both the developer account and the Lambda, if monthly spend passes $1.</li>
       </ul>`},
       {h:"Roadmap", html:`<ul class="roadmap">
-        <li class="done"><span class="rm">✓</span><span><b>Local pipeline and benchmark:</b> extraction, validation, synthetic data, scan simulator, evaluation harness (Claude 98.8% vs Textract 95.2% on degraded scans)</span><span class="rm-tag">Done</span></li>
-        <li class="done"><span class="rm">✓</span><span><b>Core AWS pipeline:</b> S3 → Lambda → DynamoDB with CDK, idempotent, least-privilege</span><span class="rm-tag">Done</span></li>
-        <li class="todo"><span class="rm"></span><span><b>Orchestration:</b> Step Functions, retries, SQS dead-letter queue, SNS alerts for flagged invoices</span><span class="rm-tag">Planned</span></li>
+        <li class="done"><span class="rm">✓</span><span><b>Local pipeline and benchmark</b> (Claude 98.8% vs Textract 95.2% on degraded scans)</span><span class="rm-tag">Done</span></li>
+        <li class="done"><span class="rm">✓</span><span><b>Core AWS pipeline:</b> S3 → Lambda → DynamoDB with CDK</span><span class="rm-tag">Done</span></li>
+        <li class="done"><span class="rm">✓</span><span><b>Orchestration:</b> EventBridge → Step Functions, retries, dead-letter queue with alarm, SNS review alerts</span><span class="rm-tag">Done</span></li>
         <li class="todo"><span class="rm"></span><span><b>Data lake:</b> S3 (Parquet) → Glue → Athena SQL analytics</span><span class="rm-tag">Planned</span></li>
-        <li class="todo"><span class="rm"></span><span><b>Production polish:</b> CloudWatch dashboard and alarms, load test, GitHub Actions CI/CD</span><span class="rm-tag">Planned</span></li>
+        <li class="todo"><span class="rm"></span><span><b>Production polish:</b> CloudWatch dashboard, load test, GitHub Actions CI/CD</span><span class="rm-tag">Planned</span></li>
         <li class="todo"><span class="rm"></span><span><b>Design doc</b> with architecture diagram and trade-offs</span><span class="rm-tag">Planned</span></li>
       </ul>`}
     ],
     desc:[],
-    tags:["Python","AWS CDK","AWS Lambda","Amazon S3","Amazon DynamoDB","Amazon Bedrock (Claude Haiku)","Amazon Textract","IAM","AWS Budgets","Pydantic","pytest","PyMuPDF"],
+    tags:["Python","AWS CDK","AWS Step Functions","Amazon EventBridge","AWS Lambda","Amazon S3","Amazon DynamoDB","Amazon SQS","Amazon SNS","Amazon CloudWatch","Amazon Bedrock (Claude Haiku)","Amazon Textract","IAM","AWS Budgets","Pydantic","pytest"],
     github:"https://github.com/Abdul-Omer-CAN", demo:""
   },
   {
